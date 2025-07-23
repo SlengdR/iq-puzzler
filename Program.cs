@@ -1,6 +1,4 @@
-﻿// See https://aka.ms/new-console-template for more information
-
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 var pieces = new Piece[]{
     new Piece(4, 2, 'A', [
@@ -56,50 +54,57 @@ var pieces = new Piece[]{
     ]),
 };
 
+var board = new Board();
 var sw = Stopwatch.StartNew();
-// for (var c = 0; c < 1000; c++)
+var successes = 0;
+var total = 0;
+for (var seed = 1_000; seed < 10_000_000; seed++)
 {
-    for (var i = 0; i < pieces.Length; i++)
+    board.Clear();
+    if (Evaluate(ref board, pieces, seed))
     {
-        var board = new Board(11, 5);
-        for (var j = 0; j < pieces.Length; j++)
-        {
-            var pieceIndex = (i + j) % pieces.Length;
-            var piece = pieces[pieceIndex];
-            // Console.WriteLine(piece);
-            for (var y = 0; y < board.Height; y++)
-            {
-                for (var x = 0; x < board.Width; x++)
-                {
-                    for (var t = 0; t < 8; t++)
-                    {
-                        var transform = (PieceTransform)t;
-                        if (board.TryAddPiece(piece, x, y, transform, pieceIndex))
-                        {
-                            // Console.WriteLine(board);
-                            goto outerBreak;
-                        }
-                    }
-                }
-            }
-        outerBreak:
-            int a;
-        }
+        successes++;
         Console.WriteLine(board);
     }
+    else if (seed % 1_000_000 == 0)
+        Console.WriteLine(board);
+
+
+    total++;
 }
-Console.WriteLine($"{sw.Elapsed.TotalMilliseconds}ms");
 
+Console.WriteLine($"Found {successes} solutions out of {total} tested in {sw.Elapsed.TotalMilliseconds}ms");
 
-// foreach (var piece in pieces)
-// {
-//     for (var i = 0; i < 8; i++)
-//     {
-//         var transform = (PieceTransform)i;
-//         var board = new Board(11, 5);
+static bool Evaluate(ref Board board, Piece[] pieces, int seed)
+{
+    var random = new Random(seed);
 
-//         board.TryAddPiece(piece, 4, 1, transform);
+    Span<int> pieceIndices = stackalloc int[pieces.Length];
+    for (var i = 0; i < pieces.Length; i++)
+    {
+        pieceIndices[i] = i;
+    }
+    random.Shuffle(pieceIndices);
 
-//         Console.WriteLine(board);
-//     }
-// }
+    foreach (var pieceIndex in pieceIndices)
+    {
+        var transform = (PieceTransform)random.Next(8);
+        var extents = transform.GetExtents(pieces[pieceIndex]);
+        var x = random.Next(Board.Width - extents.Width + 1);
+        var y = random.Next(Board.Height - extents.Height + 1);
+
+        try
+        {
+            if (board.TryAddPiece(pieces[pieceIndex], x, y, transform) == false)
+                return false;
+        }
+        catch
+        {
+            Console.WriteLine(board);
+            Console.WriteLine(pieces[pieceIndex]);
+            Console.WriteLine($"{x}, {y}, {transform}");
+            throw;
+        }
+    }
+    return true;
+}

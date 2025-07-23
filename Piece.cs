@@ -1,23 +1,29 @@
-public class Piece
+public struct Piece
 {
-    public int Width { get; set; }
-    public int Height { get; set; }
-    public bool[] Tiles { get; set; }
-    public char Display { get; set; }
+    public int Width, Height;
+    public uint Tiles;
+    public char Display;
 
     public Piece(int width, int height, char look, bool[] tiles)
     {
-        Width = width;
-        Height = height;
-        Tiles = tiles;
-        Display = look;
-        if (Width * Height != Tiles.Length)
+        if (width * height != tiles.Length)
         {
             throw new InvalidProgramException();
         }
+
+        Width = width;
+        Height = height;
+        Tiles = default;
+
+        for (var i = 0; i < tiles.Length; i++)
+        {
+            if (tiles[i])
+                Tiles |= 1u << i;
+        }
+        Display = look;
     }
 
-    public bool this[int x, int y] => Tiles[x + y * Width];
+    public bool this[int x, int y] => (Tiles & 1u << x + y * Width) != 0;
 
     public override string ToString()
     {
