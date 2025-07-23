@@ -3,65 +3,66 @@
 using System.Diagnostics;
 
 var pieces = new Piece[]{
-    new Piece(4, 2, [
+    new Piece(4, 2, 'A', [
         true, true, false, false,
         false, true, true, true,
     ]),
-    new Piece(3, 3, [
+    new Piece(3, 3, 'B', [
         true, false, false,
         true, false, false,
         true, true, true,
     ]),
-    new Piece(2, 2, [
+    new Piece(2, 2, 'C', [
         true, false,
         true, true,
     ]),
-    new Piece(4, 2, [
+    new Piece(4, 2, 'D', [
         false, true, false, false,
         true, true, true, true,
     ]),
-    new Piece(4, 2, [
+    new Piece(4, 2, 'E', [
         true, false, false, false,
         true, true, true, true,
     ]),
-    new Piece(3, 2, [
+    new Piece(3, 2, 'F', [
         true, true, false,
         true, true, true,
     ]),
-    new Piece(3, 3, [
+    new Piece(3, 3, 'G', [
         true, false, false,
         true, true, true,
         false, true, false,
     ]),
-    new Piece(3, 2, [
+    new Piece(3, 2, 'H', [
         true, false, true,
         true, true, true,
     ]),
-    new Piece(3, 2, [
+    new Piece(3, 2, 'I', [
         true, true, false,
         false, true, true,
     ]),
-    new Piece(3, 2, [
+    new Piece(3, 2, 'J', [
         false, true, false,
         true, true, true,
     ]),
-    new Piece(3, 3, [
+    new Piece(3, 3, 'K', [
         true, false, false,
         true, true, false,
         false, true, true,
     ]),
-    new Piece(3, 2, [
+    new Piece(3, 2, 'L', [
         true, false, false,
         true, true, true,
     ]),
 };
 
-var board = new Board(11, 5);
 var sw = Stopwatch.StartNew();
-for (var i = 0; i < 1000; i++)
+for (var i = 0; i < pieces.Length; i++)
 {
-    foreach (var piece in pieces)
+    var board = new Board(11, 5);
+    for (int j = 0; j < pieces.Length; j++)
     {
+        var piece = pieces[(i + j) % pieces.Length];
         // Console.WriteLine(piece);
         for (var y = 0; y < board.Height; y++)
         {
@@ -81,6 +82,7 @@ for (var i = 0; i < 1000; i++)
     outerBreak:
         int a;
     }
+    Console.WriteLine(board);
 }
 Console.WriteLine($"{sw.ElapsedMilliseconds}ms");
 

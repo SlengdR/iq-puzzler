@@ -3,12 +3,14 @@ public class Piece
     public int Width { get; set; }
     public int Height { get; set; }
     public bool[] Tiles { get; set; }
+    public char Look { get; set; }
 
-    public Piece(int width, int height, bool[] tiles)
+    public Piece(int width, int height, char look, bool[] tiles)
     {
         Width = width;
         Height = height;
         Tiles = tiles;
+        Look = look;
         if (Width * Height != Tiles.Length)
         {
             throw new InvalidProgramException();
@@ -24,7 +26,7 @@ public class Piece
         {
             for (int x = 0; x < Width; x++)
             {
-                result += this[x, y] ? "# " : "· ";
+                result += this[x, y] ? $"{Look} " : "· ";
             }
             result += "\n";
         }

@@ -3,12 +3,18 @@ public class Board
     public int Width { get; set; }
     public int Height { get; set; }
     public bool[] Tiles { get; set; }
+    public char[] Pieces { get; set; }
 
     public Board(int width, int height)
     {
         Width = width;
         Height = height;
         Tiles = new bool[Width * Height];
+        Pieces = new char[Width * Height];
+        for (int i = 0; i < Pieces.Length; i++)
+        {
+            Pieces[i] = '·';
+        }
     }
 
     public bool this[int x, int y]
@@ -20,13 +26,13 @@ public class Board
     public override string ToString()
     {
         var result = "";
-        for (int y = 0; y < Height; y++)
+        for (int i = 0; i < Width * Height; i++)
         {
-            for (int x = 0; x < Width; x++)
+            if (i % Width == 0)
             {
-                result += this[x, y] ? "# " : "· ";
+                result += "\n";
             }
-            result += "\n";
+            result += $"{Pieces[i]} ";
         }
         return result;
     }
@@ -55,7 +61,11 @@ public class Board
             for (int pieceX = 0; pieceX < extents.Width; pieceX++)
             {
                 var local = transform.GetLocalPosition(piece, pieceX, pieceY);
-                this[pieceX + x, pieceY + y] |= piece[local.X, local.Y];
+                if (piece[local.X, local.Y])
+                {
+                    this[pieceX + x, pieceY + y] = true;
+                    Pieces[pieceX + x + (pieceY + y) * Width] = piece.Look;
+                }
             }
         }
         return true;
