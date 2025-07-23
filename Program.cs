@@ -57,34 +57,38 @@ var pieces = new Piece[]{
 };
 
 var sw = Stopwatch.StartNew();
-for (var i = 0; i < pieces.Length; i++)
+// for (var c = 0; c < 1000; c++)
 {
-    var board = new Board(11, 5);
-    for (int j = 0; j < pieces.Length; j++)
+    for (var i = 0; i < pieces.Length; i++)
     {
-        var piece = pieces[(i + j) % pieces.Length];
-        // Console.WriteLine(piece);
-        for (var y = 0; y < board.Height; y++)
+        var board = new Board(11, 5);
+        for (var j = 0; j < pieces.Length; j++)
         {
-            for (var x = 0; x < board.Width; x++)
+            var pieceIndex = (i + j) % pieces.Length;
+            var piece = pieces[pieceIndex];
+            // Console.WriteLine(piece);
+            for (var y = 0; y < board.Height; y++)
             {
-                for (var t = 0; t < 8; t++)
+                for (var x = 0; x < board.Width; x++)
                 {
-                    var transform = (PieceTransform)t;
-                    if (board.TryAddPiece(piece, x, y, transform))
+                    for (var t = 0; t < 8; t++)
                     {
-                        // Console.WriteLine(board);
-                        goto outerBreak;
+                        var transform = (PieceTransform)t;
+                        if (board.TryAddPiece(piece, x, y, transform, pieceIndex))
+                        {
+                            // Console.WriteLine(board);
+                            goto outerBreak;
+                        }
                     }
                 }
             }
+        outerBreak:
+            int a;
         }
-    outerBreak:
-        int a;
+        Console.WriteLine(board);
     }
-    Console.WriteLine(board);
 }
-Console.WriteLine($"{sw.ElapsedMilliseconds}ms");
+Console.WriteLine($"{sw.Elapsed.TotalMilliseconds}ms");
 
 
 // foreach (var piece in pieces)
