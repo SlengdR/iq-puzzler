@@ -1,54 +1,55 @@
 ﻿using System.Diagnostics;
+using Spectre.Console;
 
 var pieces = new Piece[]{
-    new Piece(4, 2, 'A', [
+    new Piece(4, 2, Color.Pink1, false, [
         true, true, false, false,
         false, true, true, true,
     ]),
-    new Piece(3, 3, 'B', [
+    new Piece(3, 3, Color.Blue, true, [
         true, false, false,
         true, false, false,
         true, true, true,
     ]),
-    new Piece(2, 2, 'C', [
+    new Piece(2, 2, Color.LightSkyBlue1, true, [
         true, false,
         true, true,
     ]),
-    new Piece(4, 2, 'D', [
+    new Piece(4, 2, Color.Yellow1, false, [
         false, true, false, false,
         true, true, true, true,
     ]),
-    new Piece(4, 2, 'E', [
+    new Piece(4, 2, Color.Red1, true, [
         true, false, false, false,
         true, true, true, true,
     ]),
-    new Piece(3, 2, 'F', [
+    new Piece(3, 2, Color.Cyan1, false, [
         true, true, false,
         true, true, true,
     ]),
-    new Piece(3, 3, 'G', [
+    new Piece(3, 3, Color.Orange1, false, [
         true, false, false,
         true, true, true,
         false, true, false,
     ]),
-    new Piece(3, 2, 'H', [
+    new Piece(3, 2, Color.Olive, true, [
         true, false, true,
         true, true, true,
     ]),
-    new Piece(3, 2, 'I', [
+    new Piece(3, 2, Color.DarkRed, false, [
         true, true, false,
         false, true, true,
     ]),
-    new Piece(3, 2, 'J', [
+    new Piece(3, 2, Color.DarkCyan, true, [
         false, true, false,
         true, true, true,
     ]),
-    new Piece(3, 3, 'K', [
+    new Piece(3, 3, Color.Purple_1, true, [
         true, false, false,
         true, true, false,
         false, true, true,
     ]),
-    new Piece(3, 2, 'L', [
+    new Piece(3, 2, Color.DarkBlue, true, [
         true, false, false,
         true, true, true,
     ]),
@@ -56,56 +57,55 @@ var pieces = new Piece[]{
 
 var board = new Board();
 var sw = Stopwatch.StartNew();
-var successes = 0;
-var total = 0;
+var solvedBoards = new List<Board>();
+var finishedBoards = 0;
+Solve(board, pieces, 0, solvedBoards, ref finishedBoards);
 
-foreach (var piece in pieces)
+Console.WriteLine($"Found {solvedBoards.Count} solutions out of {solvedBoards.Count} in {sw.Elapsed.TotalMilliseconds}ms");
+
+static bool Solve(Board board, Piece[] pieces, int index, List<Board> solvedBoards, ref int finishedBoards)
 {
-    var list = GetValidPositions(board, piece);
-    Console.WriteLine($"{piece} - {list.Count} valid configurations.");
-}
-
-Console.WriteLine($"Found {successes} solutions out of {total} tested in {sw.Elapsed.TotalMilliseconds}ms");
-
-static bool Evaluate(ref Board board, Piece[] pieces, int seed)
-{
-    var random = new Random(seed);
-
-    Span<int> pieceIndices = stackalloc int[pieces.Length];
-    for (var i = 0; i < pieces.Length; i++)
+    if (pieces.Length == index)
     {
-        pieceIndices[i] = i;
+        finishedBoards++;
+        solvedBoards.Add(board);
+        return true;
     }
-    random.Shuffle(pieceIndices);
-
-    foreach (var pieceIndex in pieceIndices)
+    var piece = pieces[index];
+    var positions = GetValidPositions(board, piece);
+    if (positions.Count == 0)
     {
-        var transform = (PieceTransform)random.Next(8);
-        var extents = transform.GetExtents(pieces[pieceIndex]);
-        var x = random.Next(Board.Width - extents.Width + 1);
-        var y = random.Next(Board.Height - extents.Height + 1);
-
-        try
+        finishedBoards++;
+        if (finishedBoards % 100_000 == 0)
         {
-            if (board.TryAddPiece(pieces[pieceIndex], x, y, transform) == false)
-                return false;
+            AnsiConsole.Write(new Markup(board.ToString()));
+            Console.WriteLine($"Finished boards {finishedBoards}");
         }
-        catch
+        return false;
+    }
+    foreach (var position in positions)
+    {
+        var newBoard = board;
+        newBoard.AddPiece(
+            position.Piece,
+            position.X,
+            position.Y,
+            position.Transform);
+        if (Solve(newBoard, pieces, index + 1, solvedBoards, ref finishedBoards))
         {
-            Console.WriteLine(board);
-            Console.WriteLine(pieces[pieceIndex]);
-            Console.WriteLine($"{x}, {y}, {transform}");
-            throw;
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
 static List<PiecePosition> GetValidPositions(in Board board, Piece piece)
 {
     var list = new List<PiecePosition>(320);
 
-    foreach (var transform in PieceTransformExtensions.Values)
+    var transforms = piece.IsSymmetric ? PieceTransformExtensions.NativeValues : PieceTransformExtensions.AllValues;
+
+    foreach (var transform in transforms)
     {
         var extents = transform.GetExtents(piece);
         var maxX = Board.Width - extents.Width;

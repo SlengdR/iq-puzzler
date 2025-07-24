@@ -15,7 +15,14 @@ public enum PieceTransform
 
 public static class PieceTransformExtensions
 {
-    public static readonly PieceTransform[] Values = Enum.GetValues<PieceTransform>();
+    public static readonly PieceTransform[] AllValues = Enum.GetValues<PieceTransform>();
+    public static readonly PieceTransform[] NativeValues =
+    [
+        PieceTransform.Native0,
+        PieceTransform.Native90,
+        PieceTransform.Native180,
+        PieceTransform.Native270,
+    ];
 
     public static (int Width, int Height) GetExtents(this PieceTransform transform, Piece piece)
     {

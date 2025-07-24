@@ -1,10 +1,13 @@
+using Spectre.Console;
+
 public struct Piece
 {
     public int Width, Height;
     public uint Tiles;
-    public char Display;
+    public Color Display;
+    public bool IsSymmetric;
 
-    public Piece(int width, int height, char look, bool[] tiles)
+    public Piece(int width, int height, Color display, bool isSymmetric, bool[] tiles)
     {
         if (width * height != tiles.Length)
         {
@@ -20,7 +23,8 @@ public struct Piece
             if (tiles[i])
                 Tiles |= 1u << i;
         }
-        Display = look;
+        Display = display;
+        IsSymmetric = isSymmetric;
     }
 
     public bool this[int x, int y] => (Tiles & 1u << x + y * Width) != 0;
@@ -32,7 +36,7 @@ public struct Piece
         {
             for (int x = 0; x < Width; x++)
             {
-                result += this[x, y] ? $"{Display} " : "· ";
+                result += this[x, y] ? $"[{Display}]#[/] " : "· ";
             }
             result += "\n";
         }

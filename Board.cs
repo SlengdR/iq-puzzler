@@ -1,3 +1,5 @@
+using System.Reflection.Metadata.Ecma335;
+
 public struct PiecePosition
 {
     public Piece Piece;
@@ -38,6 +40,8 @@ public struct Board
     public ulong Occupancy;
     public FixedList12<PiecePosition> Pieces;
 
+    public readonly bool IsSolved => Pieces.Count == 12;
+
     public bool this[int x, int y]
     {
         readonly get => (Occupancy & 1ul << x + y * Width) != 0ul;
@@ -58,9 +62,9 @@ public struct Board
     public override string ToString()
     {
         var result = "";
-        var display = new char[Width * Height];
+        var display = new string[Width * Height];
         for (var i = 0; i < display.Length; i++)
-            display[i] = '·';
+            display[i] = "·";
 
         for (var i = 0; i < Pieces.Count; i++)
         {
@@ -76,7 +80,7 @@ public struct Board
                     {
                         var displayX = element.X + pieceX;
                         var displayY = element.Y + pieceY;
-                        display[displayX + displayY * Width] = element.Piece.Display;
+                        display[displayX + displayY * Width] = $"[{element.Piece.Display}]#[/]";
                     }
                 }
             }
@@ -90,7 +94,7 @@ public struct Board
             }
             result += $"{display[i]} ";
         }
-        return result;
+        return result + "\n";
     }
 
     public void Clear()
