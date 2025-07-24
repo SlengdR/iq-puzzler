@@ -15,6 +15,8 @@ public enum PieceTransform
 
 public static class PieceTransformExtensions
 {
+    public static readonly PieceTransform[] Values = Enum.GetValues<PieceTransform>();
+
     public static (int Width, int Height) GetExtents(this PieceTransform transform, Piece piece)
     {
         switch (transform)

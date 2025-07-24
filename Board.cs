@@ -1,21 +1,20 @@
-public struct PiecesList
+public struct PiecePosition
 {
-    public struct Element
-    {
-        public Piece Piece;
-        public int X, Y;
-        public PieceTransform Transform;
-    }
+    public Piece Piece;
+    public int X, Y;
+    public PieceTransform Transform;
+}
 
-    private Element
-        _0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11;
+public struct FixedList12<T> where T : unmanaged
+{
+    private T _0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11;
 
     public const int Capacity = 12;
     public int Count { get; private set; }
 
-    public Element this[int index] => ElementAt(index);
+    public T this[int index] => ElementAt(index);
 
-    public void Add(Element element)
+    public void Add(T element)
     {
         if (Count >= Capacity)
             throw new InvalidOperationException();
@@ -24,26 +23,24 @@ public struct PiecesList
         Count++;
     }
 
-    public unsafe ref Element ElementAt(int index)
+    public unsafe ref T ElementAt(int index)
     {
         fixed (void* ptr = &_0)
         {
-            return ref ((Element*)ptr)[index];
+            return ref ((T*)ptr)[index];
         }
     }
 }
 
 public struct Board
 {
-    private const int MaxPieces = 12;
-
     public const int Width = 11, Height = 5;
     public ulong Occupancy;
-    public PiecesList Pieces;
+    public FixedList12<PiecePosition> Pieces;
 
     public bool this[int x, int y]
     {
-        get => (Occupancy & 1ul << x + y * Width) != 0ul;
+        readonly get => (Occupancy & 1ul << x + y * Width) != 0ul;
         set
         {
             int index = x + y * Width;
@@ -102,8 +99,13 @@ public struct Board
         Pieces = default;
     }
 
-    public bool TryAddPiece(Piece piece, int x, int y, PieceTransform transform)
+    public readonly bool CanPlace(Piece piece, int x, int y, PieceTransform transform)
     {
+        if (Pieces.Count >= FixedList12<PiecePosition>.Capacity)
+        {
+            return false;
+        }
+
         var extents = transform.GetExtents(piece);
         if (x + extents.Width > Width || y + extents.Height > Height)
         {
@@ -122,6 +124,12 @@ public struct Board
             }
         }
 
+        return true;
+    }
+
+    public void AddPiece(Piece piece, int x, int y, PieceTransform transform)
+    {
+        var extents = transform.GetExtents(piece);
         for (int pieceY = 0; pieceY < extents.Height; pieceY++)
         {
             for (int pieceX = 0; pieceX < extents.Width; pieceX++)
@@ -134,14 +142,21 @@ public struct Board
             }
         }
 
-        Pieces.Add(new PiecesList.Element
+        Pieces.Add(new PiecePosition
         {
             Piece = piece,
             X = x,
             Y = y,
             Transform = transform,
         });
+    }
 
+    public bool TryAddPiece(Piece piece, int x, int y, PieceTransform transform)
+    {
+        if (CanPlace(piece, x, y, transform) == false)
+            return false;
+
+        AddPiece(piece, x, y, transform);
         return true;
     }
 }

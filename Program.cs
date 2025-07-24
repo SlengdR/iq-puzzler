@@ -58,19 +58,11 @@ var board = new Board();
 var sw = Stopwatch.StartNew();
 var successes = 0;
 var total = 0;
-for (var seed = 1_000; seed < 10_000_000; seed++)
+
+foreach (var piece in pieces)
 {
-    board.Clear();
-    if (Evaluate(ref board, pieces, seed))
-    {
-        successes++;
-        Console.WriteLine(board);
-    }
-    else if (seed % 1_000_000 == 0)
-        Console.WriteLine(board);
-
-
-    total++;
+    var list = GetValidPositions(board, piece);
+    Console.WriteLine($"{piece} - {list.Count} valid configurations.");
 }
 
 Console.WriteLine($"Found {successes} solutions out of {total} tested in {sw.Elapsed.TotalMilliseconds}ms");
@@ -107,4 +99,35 @@ static bool Evaluate(ref Board board, Piece[] pieces, int seed)
         }
     }
     return true;
+}
+
+static List<PiecePosition> GetValidPositions(in Board board, Piece piece)
+{
+    var list = new List<PiecePosition>(320);
+
+    foreach (var transform in PieceTransformExtensions.Values)
+    {
+        var extents = transform.GetExtents(piece);
+        var maxX = Board.Width - extents.Width;
+        var maxY = Board.Height - extents.Height;
+
+        for (var y = 0; y <= maxY; y++)
+        {
+            for (var x = 0; x <= maxX; x++)
+            {
+                if (board.CanPlace(piece, x, y, transform))
+                {
+                    list.Add(new PiecePosition
+                    {
+                        Piece = piece,
+                        X = x,
+                        Y = y,
+                        Transform = transform,
+                    });
+                }
+            }
+        }
+    }
+
+    return list;
 }
