@@ -11,10 +11,11 @@ public struct Piece
 {
     public int Width, Height;
     public uint Tiles;
+    public int LineLength;
     public Color Display;
     public Symmetry Symmetry;
 
-    public Piece(int width, int height, Color display, Symmetry symmetry, bool[] tiles)
+    public Piece(int width, int height, int lineLength, Color display, Symmetry symmetry, bool[] tiles)
     {
         if (width * height != tiles.Length)
         {
@@ -23,6 +24,7 @@ public struct Piece
 
         Width = width;
         Height = height;
+        LineLength = lineLength;
         Tiles = default;
 
         for (var i = 0; i < tiles.Length; i++)
