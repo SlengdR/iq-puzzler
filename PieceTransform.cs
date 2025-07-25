@@ -23,6 +23,13 @@ public static class PieceTransformExtensions
         PieceTransform.Native180,
         PieceTransform.Native270,
     ];
+    public static readonly PieceTransform[] RotationalSymmetryValues =
+    [
+        PieceTransform.Native0,
+        PieceTransform.Native90,
+        PieceTransform.Mirror0,
+        PieceTransform.Mirror90,
+    ];
 
     public static (int Width, int Height) GetExtents(this PieceTransform transform, Piece piece)
     {
